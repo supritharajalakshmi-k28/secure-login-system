@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | LockBox Secure Auth{% endblock %}
+
+{% block content %}
+<div class="auth-card" style="margin: 0 auto;">
+    <div class="card-header">
+        <h1 class="card-title">Welcome Back</h1>
+        <p class="card-subtitle">Log in to access your secure dashboard</p>
+    </div>
+
+    <form action="{{ url_for('login') }}" method="POST" autocomplete="off" id="loginForm">
+        <!-- Username or Email Field -->
+        <div class="form-group">
+            <label for="login_input" class="form-label">Username or Email</label>
+            <div class="input-container">
+                <i class="fa-solid fa-user" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input 
+                    type="text" 
+                    id="login_input" 
+                    name="login_input" 
+                    class="form-input" 
+                    style="padding-left: 2.75rem;" 
+                    placeholder="Enter username or email" 
+                    value="{{ login_input or '' }}" 
+                    required 
+                    autofocus
+                >
+            </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-container">
+                <i class="fa-solid fa-lock" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    class="form-input" 
+                    style="padding-left: 2.75rem; padding-right: 2.75rem;" 
+                    placeholder="Enter password" 
+                    required
+                >
+                <button 
+                    type="button" 
+                    id="togglePassword" 
+                    style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center;"
+                >
+                    <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Login Button -->
+        <button type="submit" class="btn-primary">
+            <span>Secure Log In</span>
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        </button>
+    </form>
+
+    <div class="card-footer">
+        <p>Don't have an account? <a href="{{ url_for('register') }}" class="card-link">Register securely</a></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Password visibility toggle helper
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    if (togglePassword && passwordInput && eyeIcon) {
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Toggle eye icon class
+            if (type === 'text') {
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+    }
+</script>
+{% endblock %}

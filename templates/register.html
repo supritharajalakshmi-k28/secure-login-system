@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | LockBox Secure Auth{% endblock %}
+
+{% block head %}
+<style>
+    /* Styling for registration specific features like password feedback */
+    .strength-meter {
+        height: 4px;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 2px;
+        margin-top: 0.5rem;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+    .strength-bar {
+        height: 100%;
+        width: 0%;
+        transition: width 0.3s ease, background-color 0.3s ease;
+    }
+    .requirements-list {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+    }
+    @media(min-width: 400px) {
+        .requirements-list {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    .requirement-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: color 0.3s;
+    }
+    .requirement-item.valid {
+        color: var(--success);
+    }
+    .requirement-item.invalid {
+        color: var(--text-secondary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card" style="margin: 0 auto;">
+    <div class="card-header">
+        <h1 class="card-title">Create Account</h1>
+        <p class="card-subtitle">Sign up to explore the secure features of LockBox</p>
+    </div>
+
+    <form action="{{ url_for('register') }}" method="POST" autocomplete="off" id="registerForm">
+        <!-- Username Field -->
+        <div class="form-group">
+            <label for="username" class="form-label">Username</label>
+            <div class="input-container">
+                <i class="fa-solid fa-user-tag" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    class="form-input" 
+                    style="padding-left: 2.75rem;" 
+                    placeholder="Alphanumeric, 3-20 chars" 
+                    value="{{ username or '' }}" 
+                    required 
+                    minlength="3"
+                    maxlength="20"
+                    pattern="[a-zA-Z0-9]+"
+                    title="Username must contain only letters and numbers."
+                >
+            </div>
+        </div>
+
+        <!-- Email Field -->
+        <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <div class="input-container">
+                <i class="fa-solid fa-envelope" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    class="form-input" 
+                    style="padding-left: 2.75rem;" 
+                    placeholder="name@example.com" 
+                    value="{{ email or '' }}" 
+                    required
+                >
+            </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-container">
+                <i class="fa-solid fa-lock" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    class="form-input" 
+                    style="padding-left: 2.75rem; padding-right: 2.75rem;" 
+                    placeholder="Create password" 
+                    required
+                >
+                <button 
+                    type="button" 
+                    id="togglePassword" 
+                    style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center;"
+                >
+                    <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                </button>
+            </div>
+            
+            <!-- Password Strength Indicator -->
+            <div class="strength-meter">
+                <div class="strength-bar" id="strengthBar"></div>
+            </div>
+            <ul class="requirements-list">
+                <li class="requirement-item invalid" id="req-length">
+                    <i class="fa-regular fa-circle-dot" id="icon-length"></i> Min. 8 characters
+                </li>
+                <li class="requirement-item invalid" id="req-letter">
+                    <i class="fa-regular fa-circle-dot" id="icon-letter"></i> Contains a letter
+                </li>
+                <li class="requirement-item invalid" id="req-number">
+                    <i class="fa-regular fa-circle-dot" id="icon-number"></i> Contains a number
+                </li>
+            </ul>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label for="confirm_password" class="form-label">Confirm Password</label>
+            <div class="input-container">
+                <i class="fa-solid fa-shield-halved" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                <input 
+                    type="password" 
+                    id="confirm_password" 
+                    name="confirm_password" 
+                    class="form-input" 
+                    style="padding-left: 2.75rem;" 
+                    placeholder="Repeat password" 
+                    required
+                >
+            </div>
+            <span id="matchMessage" style="font-size: 0.8rem; margin-top: 0.5rem; display: block; height: 16px;"></span>
+        </div>
+
+        <!-- Register Button -->
+        <button type="submit" class="btn-primary" id="submitBtn">
+            <span>Secure Registration</span>
+            <i class="fa-solid fa-user-plus"></i>
+        </button>
+    </form>
+
+    <div class="card-footer">
+        <p>Already have an account? <a href="{{ url_for('login') }}" class="card-link">Log in here</a></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Password visibility toggle
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    if (togglePassword && passwordInput && eyeIcon) {
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            if (type === 'text') {
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+    }
+
+    // Password strength visual updates
+    const strengthBar = document.getElementById('strengthBar');
+    const reqLength = document.getElementById('req-length');
+    const reqLetter = document.getElementById('req-letter');
+    const reqNumber = document.getElementById('req-number');
+
+    const iconLength = document.getElementById('icon-length');
+    const iconLetter = document.getElementById('icon-letter');
+    const iconNumber = document.getElementById('icon-number');
+
+    passwordInput.addEventListener('input', () => {
+        const val = passwordInput.value;
+        
+        const hasLength = val.length >= 8;
+        const hasLetter = /[a-zA-Z]/.test(val);
+        const hasNumber = /[0-9]/.test(val);
+
+        // Update requirements styling
+        updateReqStatus(reqLength, iconLength, hasLength);
+        updateReqStatus(reqLetter, iconLetter, hasLetter);
+        updateReqStatus(reqNumber, iconNumber, hasNumber);
+
+        // Calculate strength score
+        let score = 0;
+        if (hasLength) score += 33.3;
+        if (hasLetter) score += 33.3;
+        if (hasNumber) score += 33.4;
+
+        strengthBar.style.width = score + '%';
+
+        // Update strength bar color
+        if (score < 40) {
+            strengthBar.style.backgroundColor = 'var(--error)';
+        } else if (score < 80) {
+            strengthBar.style.backgroundColor = '#fbbf24'; // amber
+        } else {
+            strengthBar.style.backgroundColor = 'var(--success)';
+        }
+    });
+
+    function updateReqStatus(element, icon, isValid) {
+        if (isValid) {
+            element.classList.replace('invalid', 'valid');
+            icon.className = 'fa-solid fa-circle-check';
+        } else {
+            element.classList.replace('valid', 'invalid');
+            icon.className = 'fa-regular fa-circle-dot';
+        }
+    }
+
+    // Password matching validation
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    const matchMessage = document.getElementById('matchMessage');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function checkPasswordsMatch() {
+        const pass = passwordInput.value;
+        const confirmPass = confirmPasswordInput.value;
+
+        if (!confirmPass) {
+            matchMessage.innerText = '';
+            submitBtn.disabled = false;
+            return;
+        }
+
+        if (pass === confirmPass) {
+            matchMessage.innerText = 'Passwords match';
+            matchMessage.className = 'text-success';
+            submitBtn.disabled = false;
+        } else {
+            matchMessage.innerText = 'Passwords do not match';
+            matchMessage.className = 'text-danger';
+            submitBtn.disabled = true; // prevent submit if mismatched
+        }
+    }
+
+    passwordInput.addEventListener('input', checkPasswordsMatch);
+    confirmPasswordInput.addEventListener('input', checkPasswordsMatch);
+
+    // Form client-side checks
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+        const val = passwordInput.value;
+        const hasLength = val.length >= 8;
+        const hasLetter = /[a-zA-Z]/.test(val);
+        const hasNumber = /[0-9]/.test(val);
+
+        if (!hasLength || !hasLetter || !hasNumber) {
+            e.preventDefault();
+            alert('Password does not meet all security requirements.');
+        }
+    });
+</script>
+{% endblock %}

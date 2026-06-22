@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | LockBox Secure Auth{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Left Column: User Profile Card -->
+    <div class="profile-card">
+        <div class="avatar-container">
+            {{ user['username'][0].upper() }}
+        </div>
+        <h2 class="profile-name">{{ user['username'] }}</h2>
+        <p class="profile-email">{{ user['email'] }}</p>
+
+        <div class="profile-meta">
+            <div class="meta-item">
+                <span class="meta-label">Account Role</span>
+                <span class="meta-value text-success">Secure User</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Joined On</span>
+                <span class="meta-value">{{ formatted_date }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Status</span>
+                <span class="meta-value" style="display: flex; align-items: center; gap: 0.35rem;">
+                    <span style="width: 8px; height: 8px; background-color: var(--success); border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--success);"></span>
+                    Active Session
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Dashboard Activity/Stats -->
+    <div class="dashboard-content">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <h1 class="welcome-title">Hello, {{ user['username'] }}!</h1>
+            <p class="welcome-text">You have successfully authenticated. Your session is protected with HTTPOnly cookies and cryptographically secure password hashing.</p>
+        </div>
+
+        <!-- Security Widgets / Fake Stats for premium UI feel -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <span class="stat-title">Security Standing</span>
+                <span class="stat-value text-success">Excellent</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-key"></i></div>
+                <span class="stat-title">Password Hash</span>
+                <span class="stat-value" style="font-size: 1rem; font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 0.5rem;" title="PBKDF2 SHA256 Hashed Pattern">
+                    pbkdf2:sha256:260000$...
+                </span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-cookie-bite"></i></div>
+                <span class="stat-title">Session Protection</span>
+                <span class="stat-value" style="font-size: 1.1rem; padding-top: 0.4rem;">
+                    HTTPOnly & Lax
+                </span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <span class="stat-title">Session Lifetime</span>
+                <span class="stat-value" style="font-size: 1.15rem; padding-top: 0.4rem;">
+                    30 Minutes
+                </span>
+            </div>
+        </div>
+
+        <!-- Interactive Security logs wrapper -->
+        <div class="stat-card" style="width: 100%; gap: 1rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem;">
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem;"><i class="fa-solid fa-clipboard-list" style="margin-right: 0.5rem; color: var(--accent);"></i>Security Best Practices</h3>
+            </div>
+            <ul style="padding-left: 1.25rem; font-size: 0.9rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.6rem;">
+                <li><strong>Do not share</strong> your credentials with anyone.</li>
+                <li>Ensure the web app uses HTTPS in production environment to prevent session sniffing.</li>
+                <li>Log out from the system when you are leaving the computer to close the active session.</li>
+                <li>SQLite handles database queries via parameterized inputs to eliminate SQL Injection hazards.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
